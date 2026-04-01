@@ -1,0 +1,1 @@
+export { default as MacromoleculesEditor } from './MacromoleculesEditor.vue'

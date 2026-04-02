@@ -7,6 +7,8 @@
     @mouseup="handleMouseUp"
     @wheel="handleWheel"
     @contextmenu.prevent="handleContextMenu"
+    @dragover.prevent="handleDragOver"
+    @drop.prevent="handleDrop"
   >
     <!-- Rulers -->
     <div v-if="showRulers" class="ruler-container">
@@ -256,6 +258,37 @@ function handleMouseUp(_event: MouseEvent) {
     // Process selection
     emit('selection-change', selectionRect.value)
     selectionRect.value = null
+  }
+}
+
+function handleDragOver(event: DragEvent) {
+  // Allow drop by preventing default
+  if (event.dataTransfer) {
+    event.dataTransfer.dropEffect = 'copy'
+  }
+}
+
+function handleDrop(event: DragEvent) {
+  const data = event.dataTransfer?.getData('monomer')
+  if (!data || !editor.value) return
+
+  try {
+    const monomerData = JSON.parse(data)
+    // Try to find the monomer in editor's library first
+    const libraryMonomer = editor.value.monomersLibrary.find(
+      (m: any) => m.id === monomerData.id
+    )
+    const monomerToUse = libraryMonomer || monomerData
+
+    // Get drop position relative to canvas
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
+    const x = event.clientX - rect.left
+    const y = event.clientY - rect.top
+
+    // Use the placeLibraryItemOnCanvas event
+    editor.value.events.placeLibraryItemOnCanvas.dispatch(monomerToUse, { x, y })
+  } catch (e) {
+    console.error('Failed to handle drop:', e)
   }
 }
 

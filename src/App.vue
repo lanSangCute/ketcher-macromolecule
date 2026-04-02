@@ -13,10 +13,12 @@
       :mode="editorMode === 'macromolecules' ? EditorType.Macromolecules : EditorType.Micromolecules"
       :show-library="editorMode === 'macromolecules'"
       :show-properties="false"
+      :monomers-library-replace="testMonomerLibrary"
       @init="onEditorInit"
       @change="onEditorChange"
       @selection="onSelectionChange"
       @zoom="onZoomChange"
+      @select-monomer="handleSelectMonomer"
     />
   </div>
 </template>
@@ -26,12 +28,22 @@ import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import MacromoleculesEditor from '@/components/Editor/MacromoleculesEditor.vue'
 import { EditorType } from '@/types'
+import { ToolName } from 'ketcher-core'
+import { useEditorStore } from '@/stores/editorStore'
 import testMonomerLibrary from '@/data/test-monomer-library.json'
+
+const editorStore = useEditorStore()
 
 const editorMode = ref<'macromolecules' | 'micromolecules'>('macromolecules')
 
 function handleModeChange(mode: string) {
   console.log('Editor mode changed to:', mode)
+}
+
+function handleSelectMonomer(monomer: any) {
+  console.log('Monomer selected:', monomer)
+  editorStore.setSelectedMonomer(monomer)
+  ElMessage.success(`已选择单体: ${monomer.label || monomer.name}`)
 }
 
 function onEditorInit(editor: any) {

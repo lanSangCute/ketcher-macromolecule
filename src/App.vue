@@ -13,7 +13,6 @@
       :mode="editorMode === 'macromolecules' ? EditorType.Macromolecules : EditorType.Micromolecules"
       :show-library="editorMode === 'macromolecules'"
       :show-properties="false"
-      :monomers-library-replace="testMonomerLibrary"
       @init="onEditorInit"
       @change="onEditorChange"
       @selection="onSelectionChange"

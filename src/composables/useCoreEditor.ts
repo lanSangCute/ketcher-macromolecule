@@ -111,16 +111,21 @@ export function useCoreEditor(options: UseCoreEditorOptions) {
         canvas: canvas.value,
       })
 
-      // Initialize monomers library
+      // Initialize monomers library - use direct update to avoid serverSettings issue
       if (monomersLibraryReplace) {
-        await editorInstance.initializeMonomersLibraryFromKetcher(
-          undefined,
-          monomersLibraryReplace as any
-        )
+        try {
+          // Try direct update first (bypasses ketcher.ensureMonomersLibraryDataInKetFormat)
+          editorInstance.clearMonomersLibrary()
+          editorInstance.updateMonomersLibrary(monomersLibraryReplace as any)
+        } catch (e) {
+          console.warn('Failed to load monomer library:', e)
+        }
       } else if (monomersLibraryUpdate) {
-        await editorInstance.initializeMonomersLibraryFromKetcher(
-          monomersLibraryUpdate as any
-        )
+        try {
+          editorInstance.updateMonomersLibrary(monomersLibraryUpdate as any)
+        } catch (e) {
+          console.warn('Failed to update monomer library:', e)
+        }
       }
 
       editor.value = editorInstance

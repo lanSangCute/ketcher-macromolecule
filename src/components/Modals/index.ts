@@ -1,1 +1,5 @@
 export { default as ModalContainer } from './ModalContainer.vue'
+export { default as OpenDialog } from './OpenDialog.vue'
+export { default as SaveDialog } from './SaveDialog.vue'
+export { default as SettingsDialog } from './SettingsDialog.vue'
+export { default as AboutDialog } from './AboutDialog.vue'

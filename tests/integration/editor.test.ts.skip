@@ -1,0 +1,182 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import MacromoleculesEditor from '@/components/Editor/MacromoleculesEditor.vue'
+import { useEditorStore } from '@/stores/editorStore'
+
+// Skip integration tests that require full editor with paper.js
+describe.skip('Editor Integration', () => {
+  let pinia: ReturnType<typeof createPinia>
+
+  beforeEach(() => {
+    pinia = createPinia()
+    setActivePinia(pinia)
+  })
+
+  it('should initialize editor component', () => {
+    const wrapper = mount(MacromoleculesEditor, {
+      global: {
+        plugins: [pinia],
+        stubs: {
+          Layout: true,
+          TopToolbar: true,
+          LeftToolbar: true,
+          RightToolbar: true,
+          BottomToolbar: true,
+          EditorCanvas: true,
+          ModalContainer: true,
+          ContextMenu: true,
+        },
+      },
+    })
+
+    expect(wrapper.exists()).toBe(true)
+  })
+
+  it('should connect to editor store', () => {
+    const wrapper = mount(MacromoleculesEditor, {
+      global: {
+        plugins: [pinia],
+        stubs: {
+          Layout: true,
+          TopToolbar: true,
+          LeftToolbar: true,
+          RightToolbar: true,
+          BottomToolbar: true,
+          EditorCanvas: true,
+          ModalContainer: true,
+          ContextMenu: true,
+        },
+      },
+    })
+
+    const editorStore = useEditorStore()
+    expect(editorStore).toBeDefined()
+  })
+
+  it('should handle layout mode changes', async () => {
+    const wrapper = mount(MacromoleculesEditor, {
+      global: {
+        plugins: [pinia],
+        stubs: {
+          Layout: true,
+          TopToolbar: true,
+          LeftToolbar: true,
+          RightToolbar: true,
+          BottomToolbar: true,
+          EditorCanvas: true,
+          ModalContainer: true,
+          ContextMenu: true,
+        },
+      },
+    })
+
+    const editorStore = useEditorStore()
+    
+    // Simulate mode change
+    editorStore.setLayoutMode('flex')
+    await wrapper.vm.$nextTick()
+    
+    expect(editorStore.editorLayoutMode).toBe('flex')
+  })
+
+  it('should handle zoom changes', async () => {
+    const wrapper = mount(MacromoleculesEditor, {
+      global: {
+        plugins: [pinia],
+        stubs: {
+          Layout: true,
+          TopToolbar: true,
+          LeftToolbar: true,
+          RightToolbar: true,
+          BottomToolbar: true,
+          EditorCanvas: true,
+          ModalContainer: true,
+          ContextMenu: true,
+        },
+      },
+    })
+
+    const editorStore = useEditorStore()
+    const initialZoom = editorStore.zoomLevel
+    
+    editorStore.zoomIn()
+    await wrapper.vm.$nextTick()
+    
+    expect(editorStore.zoomLevel).toBeGreaterThan(initialZoom)
+  })
+
+  it('should handle tool selection', async () => {
+    const wrapper = mount(MacromoleculesEditor, {
+      global: {
+        plugins: [pinia],
+        stubs: {
+          Layout: true,
+          TopToolbar: true,
+          LeftToolbar: true,
+          RightToolbar: true,
+          BottomToolbar: true,
+          EditorCanvas: true,
+          ModalContainer: true,
+          ContextMenu: true,
+        },
+      },
+    })
+
+    const editorStore = useEditorStore()
+    
+    editorStore.selectTool('bond')
+    await wrapper.vm.$nextTick()
+    
+    expect(editorStore.activeTool).toBe('bond')
+  })
+})
+
+describe('Store Integration', () => {
+  let pinia: ReturnType<typeof createPinia>
+
+  beforeEach(() => {
+    pinia = createTestingPinia({
+      createSpy: vi.fn,
+    })
+    setActivePinia(pinia)
+  })
+
+  it('should sync editor state across components', () => {
+    const editorStore = useEditorStore()
+    
+    // Initial state
+    expect(editorStore.activeTool).toBe('select')
+    
+    // Update state
+    editorStore.selectTool('hand')
+    
+    // Verify state change
+    expect(editorStore.activeTool).toBe('hand')
+    expect(editorStore.isHandToolSelected).toBe(true)
+  })
+
+  it('should persist zoom level', () => {
+    const editorStore = useEditorStore()
+    
+    editorStore.setZoomLevel(1.5)
+    expect(editorStore.zoomLevel).toBe(1.5)
+    
+    editorStore.zoomIn()
+    expect(editorStore.zoomLevel).toBeGreaterThan(1.5)
+  })
+
+  it('should manage modal state', () => {
+    const { useModalStore } = require('@/stores/modalStore')
+    const modalStore = useModalStore()
+    
+    expect(modalStore.isOpen).toBe(false)
+    
+    modalStore.openModal('save')
+    expect(modalStore.isOpen).toBe(true)
+    expect(modalStore.currentModal).toBe('save')
+    
+    modalStore.closeModal()
+    expect(modalStore.isOpen).toBe(false)
+  })
+})

@@ -97,11 +97,18 @@
       </slot>
     </div>
 
-    <!-- Context Menu -->
+    <!-- Context Menus -->
     <SequenceItemContextMenu
-      v-if="showContextMenu"
+      v-if="showContextMenu && isSequenceMode"
       :position="contextMenuPosition"
       :selection="contextMenuSelection"
+      @close="closeContextMenu"
+      @action="handleContextMenuAction"
+    />
+    <SelectedMonomersContextMenu
+      v-if="showContextMenu && !isSequenceMode && hasSelectedEntities"
+      :position="contextMenuPosition"
+      :selection="monomerSelection"
       @close="closeContextMenu"
       @action="handleContextMenuAction"
     />
@@ -125,6 +132,7 @@ import MonomerLibrary from '@/components/Library/MonomerLibrary.vue'
 import FloatingTools from '@/components/shared/FloatingTools.vue'
 import PropertiesPanel from '@/components/shared/PropertiesPanel.vue'
 import SequenceItemContextMenu from '@/components/ContextMenu/SequenceItemContextMenu.vue'
+import SelectedMonomersContextMenu from '@/components/ContextMenu/SelectedMonomersContextMenu.vue'
 import ModalContainer from '@/components/Modals/ModalContainer.vue'
 
 // Props
@@ -177,6 +185,20 @@ const mainGroup = ref<SVGGElement | null>(null)
 const showContextMenu = ref(false)
 const contextMenuPosition = ref({ x: 0, y: 0 })
 const contextMenuSelection = ref<any>(null)
+
+// Monomer selection for context menu
+const monomerSelection = computed(() => {
+  if (!selectedEntities.value || selectedEntities.value.length === 0) {
+    return null
+  }
+
+  const monomers = selectedEntities.value.filter((e: any) => e.entityType === 'monomer')
+  return {
+    monomerIds: monomers.map((m: any) => m.id),
+    monomerClass: monomers[0]?.monomerClass,
+    count: monomers.length,
+  }
+})
 
 // Library state
 const libraryFilter = ref({

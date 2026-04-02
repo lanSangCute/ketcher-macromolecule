@@ -9,7 +9,7 @@ import { useEditorStore, useLibraryStore } from '@/stores'
 import { ToolName, EditorType, type LayoutMode } from '@/types'
 
 // CoreEditor type from ketcher-core
-type CoreEditor = any
+export type CoreEditor = any
 type DrawingEntitiesManager = any
 type Ketcher = any
 

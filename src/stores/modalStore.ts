@@ -101,6 +101,22 @@ export const useModalStore = defineStore('modal', () => {
     })
   }
 
+  function openOpenDialog() {
+    openModal(ModalType.Open, {})
+  }
+
+  function openSaveDialog() {
+    openModal(ModalType.Save, {})
+  }
+
+  function openSettingsDialog() {
+    openModal(ModalType.Settings, {})
+  }
+
+  function openAboutDialog() {
+    openModal(ModalType.About, {})
+  }
+
   return {
     // State
     currentModal,
@@ -119,5 +135,9 @@ export const useModalStore = defineStore('modal', () => {
     closeErrorTooltip,
     openConfirmDialog,
     openErrorDialog,
+    openOpenDialog,
+    openSaveDialog,
+    openSettingsDialog,
+    openAboutDialog,
   }
 })

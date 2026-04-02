@@ -137,7 +137,10 @@ function handleLayoutModeChange(mode: string) {
     snake: LayoutModeType.Snake,
     sequence: LayoutModeType.Sequence,
   }
-  editorStore.setLayoutMode(modeMap[mode])
+  const selectedMode = modeMap[mode]
+  editorStore.setLayoutMode(selectedMode)
+  // Emit event to parent component to update editor
+  emit('layout-mode-change', selectedMode)
 }
 </script>
 

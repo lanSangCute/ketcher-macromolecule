@@ -13,6 +13,7 @@
       :mode="editorMode === 'macromolecules' ? EditorType.Macromolecules : EditorType.Micromolecules"
       :show-library="editorMode === 'macromolecules'"
       :show-properties="false"
+      :monomers-library-replace="testMonomerLibrary"
       @init="onEditorInit"
       @change="onEditorChange"
       @selection="onSelectionChange"
@@ -26,6 +27,7 @@ import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import MacromoleculesEditor from '@/components/Editor/MacromoleculesEditor.vue'
 import { EditorType } from '@/types'
+import testMonomerLibrary from '@/data/test-monomer-library.json'
 
 const editorMode = ref<'macromolecules' | 'micromolecules'>('macromolecules')
 

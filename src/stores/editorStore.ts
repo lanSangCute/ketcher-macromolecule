@@ -34,6 +34,7 @@ export const useEditorStore = defineStore('editor', () => {
   const isContextMenuActive = ref<boolean>(false)
   const isHandToolSelected = ref<boolean>(false)
   const zoomLevel = ref<number>(1)
+  const selectedMonomer = ref<any>(null)
 
   // Getters
   const isMacromoleculesMode = computed(() => editorType.value === EditorType.Macromolecules)
@@ -61,6 +62,13 @@ export const useEditorStore = defineStore('editor', () => {
     activeTool.value = tool
     // Update hand tool state
     isHandToolSelected.value = tool === ToolName.hand
+  }
+
+  function setSelectedMonomer(monomer: any) {
+    selectedMonomer.value = monomer
+    if (monomer) {
+      activeTool.value = ToolName.monomer
+    }
   }
 
   function setEditor(editorInstance: CoreEditor) {
@@ -141,6 +149,7 @@ export const useEditorStore = defineStore('editor', () => {
     isContextMenuActive,
     isHandToolSelected,
     zoomLevel,
+    selectedMonomer,
 
     // Getters
     isMacromoleculesMode,
@@ -153,6 +162,7 @@ export const useEditorStore = defineStore('editor', () => {
     initKetcherId,
     setReady,
     selectTool,
+    setSelectedMonomer,
     setEditor,
     destroyEditor,
     setEditorType,

@@ -151,6 +151,17 @@ const viewBox = computed(() => {
 
 // Methods
 function handleMouseDown(event: MouseEvent) {
+  // Handle monomer placement
+  if (editorStore.activeTool === ToolName.monomer && editorStore.selectedMonomer) {
+    const rect = svgCanvas.value?.getBoundingClientRect()
+    if (rect) {
+      const x = event.clientX - rect.left
+      const y = event.clientY - rect.top
+      placeMonomer(x, y)
+    }
+    return
+  }
+
   if (editorStore.activeTool === ToolName.hand) {
     isDragging.value = true
     dragStart.value = { x: event.clientX, y: event.clientY }
@@ -188,6 +199,52 @@ function handleMouseMove(event: MouseEvent) {
         height: Math.abs(currentY - dragStart.value.y),
       }
     }
+  }
+}
+
+// Place monomer on canvas
+function placeMonomer(x: number, y: number) {
+  const monomer = editorStore.selectedMonomer
+  if (!monomer) return
+
+  console.log('Placing monomer:', monomer, 'at', x, y)
+
+  // Convert screen coordinates to canvas coordinates
+  const canvasX = x / zoomLevel.value
+  const canvasY = y / zoomLevel.value
+
+  // Create SVG element for the monomer
+  if (svgCanvas.value && drawnStructures.value) {
+    const monomerGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g')
+    monomerGroup.setAttribute('transform', `translate(${canvasX}, ${canvasY})`)
+
+    // Create a simple rectangle to represent the monomer (placeholder)
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect')
+    rect.setAttribute('x', '-15')
+    rect.setAttribute('y', '-15')
+    rect.setAttribute('width', '30')
+    rect.setAttribute('height', '30')
+    rect.setAttribute('fill', monomer.color || '#4CAF50')
+    rect.setAttribute('stroke', '#2E7D32')
+    rect.setAttribute('stroke-width', '2')
+    rect.setAttribute('rx', '5')
+
+    // Add text label
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text')
+    text.setAttribute('text-anchor', 'middle')
+    text.setAttribute('dominant-baseline', 'middle')
+    text.setAttribute('fill', 'white')
+    text.setAttribute('font-size', '14')
+    text.setAttribute('font-weight', 'bold')
+    text.textContent = monomer.label || monomer.symbol || 'M'
+
+    monomerGroup.appendChild(rect)
+    monomerGroup.appendChild(text)
+    drawnStructures.value.appendChild(monomerGroup)
+
+    // Clear selection after placement
+    editorStore.setSelectedMonomer(null)
+    console.log('Monomer placed successfully!')
   }
 }
 

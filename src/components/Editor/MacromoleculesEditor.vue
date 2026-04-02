@@ -366,9 +366,11 @@ function handleEditorSwitch(type: EditorType) {
 }
 
 // Monomer selection
-function handleSelectMonomer(_monomer: any) {
+function handleSelectMonomer(monomer: any) {
   // Set the selected monomer for placement
+  console.log('Selected monomer:', monomer)
   selectTool(ToolName.monomer)
+  editorStore.setSelectedMonomer(monomer)
 }
 
 function handleSelectPreset(preset: any) {

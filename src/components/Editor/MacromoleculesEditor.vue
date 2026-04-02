@@ -367,9 +367,9 @@ function handleEditorSwitch(type: EditorType) {
 
 // Monomer selection
 function handleSelectMonomer(monomer: any) {
-  // Set the selected monomer for placement
+  // Set the selected monomer for placement via ketcher-core
   console.log('Selected monomer:', monomer)
-  selectTool(ToolName.monomer)
+  selectTool(ToolName.monomer, { monomer })
   editorStore.setSelectedMonomer(monomer)
 }
 

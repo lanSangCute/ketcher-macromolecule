@@ -158,9 +158,9 @@ export function useCoreEditor(options: UseCoreEditorOptions) {
   }
 
   // Tool selection
-  function selectTool(toolName: ToolName) {
+  function selectTool(toolName: ToolName, options?: any) {
     if (editor.value) {
-      editor.value.selectTool(toolName)
+      editor.value.selectTool(toolName, options)
       editorStore.selectTool(toolName)
     }
   }

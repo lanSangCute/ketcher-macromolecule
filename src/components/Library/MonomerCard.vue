@@ -2,10 +2,9 @@
   <div
     class="monomer-card"
     :class="{ 'monomer-card--selected': selected }"
-    draggable="true"
-    @dragstart="$emit('dragstart', $event)"
-    @dragend="$emit('dragend')"
+    :draggable="true"
     @click="$emit('click')"
+    @dragstart="handleDragStart"
   >
     <div class="monomer-symbol">
       {{ symbol }}
@@ -29,10 +28,9 @@ const props = withDefaults(defineProps<Props>(), {
   selected: false,
 })
 
-defineEmits<{
-  dragstart: [event: DragEvent]
-  dragend: []
+const emit = defineEmits<{
   click: []
+  dragstart: [event: DragEvent]
 }>()
 
 const symbol = computed(() => {
@@ -42,6 +40,15 @@ const symbol = computed(() => {
 const name = computed(() => {
   return props.monomer.props.MonomerName
 })
+
+function handleDragStart(event: DragEvent) {
+  // Set drag data for HTML5 drag-and-drop
+  if (event.dataTransfer) {
+    event.dataTransfer.setData('monomer', JSON.stringify(props.monomer))
+    event.dataTransfer.effectAllowed = 'copy'
+  }
+  emit('dragstart', event)
+}
 </script>
 
 <style scoped>
@@ -60,32 +67,41 @@ const name = computed(() => {
 }
 
 .monomer-card:hover {
-  border-color: #409eff;
   background: #ecf5ff;
-}
-
-.monomer-card--selected {
   border-color: #409eff;
-  background: #ecf5ff;
 }
 
 .monomer-card:active {
   cursor: grabbing;
 }
 
+.monomer-card--selected {
+  background: #409eff;
+  border-color: #409eff;
+  color: white;
+}
+
 .monomer-symbol {
-  font-size: 18px;
-  font-weight: 600;
-  color: #303133;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #409eff;
+  color: white;
+  border-radius: 4px;
+  font-weight: bold;
+  font-size: 14px;
 }
 
 .monomer-name {
-  font-size: 10px;
-  color: #909399;
   margin-top: 4px;
+  font-size: 10px;
+  color: #606266;
+  text-align: center;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 100%;
 }
 </style>

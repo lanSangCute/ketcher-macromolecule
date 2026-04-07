@@ -58,14 +58,17 @@
         <!-- SVG Canvas -->
         <svg
           ref="canvasElement"
+          id="polymer-editor-canvas"
           class="editor-canvas"
           xmlns="http://www.w3.org/2000/svg"
           xmlns:xlink="http://www.w3.org/1999/xlink"
+          @dragover.prevent="handleDragOver"
+          @drop.prevent="handleDrop"
         >
           <!-- Defs for monomer avatars, arrows, etc. -->
           <defs ref="defsElement" />
-          <!-- Main rendering group -->
-          <g ref="mainGroup" class="main-render-group" />
+          <!-- Main rendering group - CoreEditor uses .drawn-structures -->
+          <g ref="mainGroup" class="main-render-group drawn-structures" />
         </svg>
 
         <!-- Floating Tools -->
@@ -381,6 +384,81 @@ function handleSelectPreset(preset: any) {
 function handleDragStart(monomer: any, event: DragEvent) {
   // Handle drag from library to canvas
   event.dataTransfer?.setData('application/json', JSON.stringify(monomer))
+}
+
+function handleDragOver(event: DragEvent) {
+  // Allow drop by preventing default
+  if (event.dataTransfer) {
+    event.dataTransfer.dropEffect = 'copy'
+  }
+}
+
+function handleDrop(event: DragEvent) {
+  // Support both 'monomer' and 'application/json' data types
+  let data = event.dataTransfer?.getData('monomer')
+  if (!data) {
+    data = event.dataTransfer?.getData('application/json')
+  }
+  if (!data) return
+
+  try {
+    const monomerData = JSON.parse(data)
+    console.log('Drop data:', monomerData)
+    
+    // Get the editor instance from window (set in useCoreEditor)
+    const editorInstance = (window as any).ketcherEditor
+    if (!editorInstance) {
+      console.error('Editor instance not found - make sure editor is initialized')
+      return
+    }
+
+    // Try to find the monomer in editor's library first
+    let monomerToUse = monomerData
+    if (editorInstance.monomersLibrary) {
+      const libraryMonomer = editorInstance.monomersLibrary.find(
+        (m: any) => m.id === monomerData.id
+      )
+      if (libraryMonomer) {
+        monomerToUse = libraryMonomer
+      }
+    }
+
+    // Get drop position relative to canvas (screen coordinates)
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
+    let x = event.clientX - rect.left
+    let y = event.clientY - rect.top
+
+    console.log('Drop position (screen):', { x, y })
+
+    // 🎯 Key fix: Convert screen coordinates to canvas coordinates
+    // Using ketcher's ZoomTool transform (like ketcher-react does)
+    if (editorInstance.zoomTool?.zoomTransform) {
+      const transform = editorInstance.zoomTool.zoomTransform
+      // Apply offset for the drag point and invert the transformation
+      const adjustedX = x + transform.k * 15
+      const adjustedY = y + transform.k * 15
+      ;[x, y] = transform.invert([adjustedX, adjustedY])
+      console.log('Drop position (canvas, transformed):', { x, y })
+    } else {
+      // Fallback: assume 1:1 mapping if zoomTool not available
+      console.log('Warning: zoomTool not available, using direct coordinates')
+    }
+
+    // Use ketcher's event - like ketcher-react does
+    // This is the KEY: editor.events.placeLibraryItemOnCanvas.dispatch(item, {x, y})
+    if (editorInstance.events?.placeLibraryItemOnCanvas) {
+      console.log('Dispatching placeLibraryItemOnCanvas with:', monomerToUse, { x, y })
+      editorInstance.events.placeLibraryItemOnCanvas.dispatch(monomerToUse, {
+        x,
+        y,
+      })
+      console.log('✅ Successfully dispatched placeLibraryItemOnCanvas event')
+    } else {
+      console.error('placeLibraryItemOnCanvas event not found on editor')
+    }
+  } catch (e) {
+    console.error('Failed to handle drop:', e)
+  }
 }
 
 function handleToggleFavorite(monomerId: string) {

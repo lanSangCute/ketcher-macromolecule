@@ -97,6 +97,10 @@ export function useCoreEditor(options: UseCoreEditorOptions) {
         .withStructServiceProvider(structServiceProvider)
         .build()
 
+      // Store structService reference for HELM conversion
+      // (IndigoProvider is ketcher-react internal, we use ketcher directly)
+      ;(window as any).ketcherStructService = ketcherInstance.structService
+
       ketcher.value = ketcherInstance
       const ketcherId = ketcherInstance.id
 
@@ -104,11 +108,13 @@ export function useCoreEditor(options: UseCoreEditorOptions) {
       editorStore.initKetcherId(ketcherId)
       editorStore.setReady(true)
 
-      // Step 2: Create CoreEditor with the ketcherId
+      // Step 2: Create CoreEditor with the ketcherId and FlexMode
+      const { FlexMode } = await import('ketcher-core')
       const editorInstance = new CoreEditor({
         ketcherId,
         theme: theme || getDefaultTheme(),
         canvas: canvas.value,
+        mode: new FlexMode(undefined as any, undefined as any), // Use FlexMode instead of default SequenceMode
       })
 
       // Initialize monomers library - use direct update to avoid serverSettings issue
@@ -132,6 +138,9 @@ export function useCoreEditor(options: UseCoreEditorOptions) {
       editorStore.setEditor(editorInstance)
       editorStore.setEditorType(EditorType.Macromolecules)
       isInitialized.value = true
+
+      // 🎯 Set global window.ketcherEditor for drag-and-drop to work
+      ;(window as any).ketcherEditor = editorInstance
 
       // Update library store
       if (editorInstance.monomersLibrary) {
@@ -158,6 +167,8 @@ export function useCoreEditor(options: UseCoreEditorOptions) {
       editor.value = null
       isInitialized.value = false
       editorStore.destroyEditor()
+      // 🎯 Clear global reference
+      ;(window as any).ketcherEditor = null
       onDestroy?.()
     }
   }
@@ -345,6 +356,35 @@ function getDefaultTheme() {
       },
       shadow: {
         mainLayoutBlocks: '0 2px 12px rgba(0, 0, 0, 0.08)',
+      },
+    },
+    peptide: {
+      color: {
+        A: { regular: '#FF6B6B', hover: '#FF8E8E' },
+        C: { regular: '#FFE66D', hover: '#FFF0A0' },
+        D: { regular: '#4ECDC4', hover: '#7EDDD7' },
+        E: { regular: '#45B7D1', hover: '#72CBE0' },
+        F: { regular: '#96CEB4', hover: '#B0DEC8' },
+        G: { regular: '#E6A23C', hover: '#F0C78A' },  // Glycine - orange
+        H: { regular: '#DDA0DD', hover: '#E8C0E8' },
+        I: { regular: '#98D8C8', hover: '#B2E4DC' },
+        K: { regular: '#F7DC6F', hover: '#F9E8A8' },
+        L: { regular: '#BB8FCE', hover: '#D4B5DB' },
+        M: { regular: '#85C1E2', hover: '#A8D4EE' },
+        N: { regular: '#F8B500', hover: '#FAD04D' },
+        P: { regular: '#F5B041', hover: '#F8C57A' },
+        Q: { regular: '#EC7063', hover: '#F29588' },
+        R: { regular: '#5DADE2', hover: '#85C4EC' },
+        S: { regular: '#58D68D', hover: '#82E4AF' },
+        T: { regular: '#AF7AC5', hover: '#C79ED3' },
+        V: { regular: '#F39C12', hover: '#F6B84D' },
+        W: { regular: '#9B59B6', hover: '#B57EC9' },
+        Y: { regular: '#1ABC9C', hover: '#45D1B8' },
+      },
+    },
+    monomer: {
+      color: {
+        X: { regular: '#E6E6E6', hover: '#F0F0F0' },
       },
     },
   }

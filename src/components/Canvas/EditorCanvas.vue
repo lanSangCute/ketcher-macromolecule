@@ -270,23 +270,55 @@ function handleDragOver(event: DragEvent) {
 
 function handleDrop(event: DragEvent) {
   const data = event.dataTransfer?.getData('monomer')
-  if (!data || !editor.value) return
+  
+  // 🎯 Use window.ketcherEditor instead of undefined editor.value
+  const editorInstance = (window as any).ketcherEditor
+  if (!data || !editorInstance) {
+    console.warn('Drop failed: no data or editor instance not ready')
+    return
+  }
 
   try {
     const monomerData = JSON.parse(data)
+    
     // Try to find the monomer in editor's library first
-    const libraryMonomer = editor.value.monomersLibrary.find(
+    const libraryMonomer = editorInstance.monomersLibrary.find(
       (m: any) => m.id === monomerData.id
     )
     const monomerToUse = libraryMonomer || monomerData
 
-    // Get drop position relative to canvas
+    // Get drop position relative to canvas (screen coordinates)
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
-    const x = event.clientX - rect.left
-    const y = event.clientY - rect.top
+    let x = event.clientX - rect.left
+    let y = event.clientY - rect.top
 
-    // Use the placeLibraryItemOnCanvas event
-    editor.value.events.placeLibraryItemOnCanvas.dispatch(monomerToUse, { x, y })
+    // 🎯 Key fix: Convert screen coordinates to canvas coordinates
+    // Using ketcher's ZoomTool transform (like ketcher-react does)
+    if (editorInstance.zoomTool?.zoomTransform) {
+      const transform = editorInstance.zoomTool.zoomTransform
+      // Apply offset for the drag point and invert the transformation
+      const adjustedX = x + transform.k * 15
+      const adjustedY = y + transform.k * 15
+      ;[x, y] = transform.invert([adjustedX, adjustedY])
+    } else {
+      // Fallback: divide by zoom level
+      x = x / zoomLevel.value
+      y = y / zoomLevel.value
+    }
+
+    console.log('Dropping monomer at canvas coords:', { x, y }, monomerToUse)
+
+    // Use ketcher's event - like ketcher-react does
+    // This is the KEY: editor.events.placeLibraryItemOnCanvas.dispatch(item, {x, y})
+    if (editorInstance.events?.placeLibraryItemOnCanvas) {
+      editorInstance.events.placeLibraryItemOnCanvas.dispatch(monomerToUse, {
+        x,
+        y,
+      })
+      console.log('Successfully dispatched placeLibraryItemOnCanvas event')
+    } else {
+      console.warn('placeLibraryItemOnCanvas event not found')
+    }
   } catch (e) {
     console.error('Failed to handle drop:', e)
   }
